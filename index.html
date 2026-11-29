@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мои таблетки</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Таблетки">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fff4f8">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff4f8;--card:#fff;--ink:#3d2231;--mute:#a98a99;--line:#f9e0ea;--acc:#ec5f93;--acc2:#ff8fb3;--ok:#e84b8a;--chip:#fdebf2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:500}
+.app{max-width:460px;margin:0 auto;padding:20px 16px 40px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;margin:4px 4px 18px}
+.hero small{display:block;color:var(--mute);font-weight:700;font-size:14px;margin-bottom:2px}
+.hero h1{margin:0;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.today-btn{border:0;background:var(--chip);color:var(--acc);font:700 14px Manrope,system-ui,sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer}
+.card{background:var(--card);border-radius:28px;padding:18px 14px 14px;box-shadow:0 10px 30px rgba(236,95,147,.14)}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:0 6px 10px}
+.nav b{font-size:18px;font-weight:800;text-transform:capitalize}
+.nav button{width:38px;height:38px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);font-size:18px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wd{text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding:6px 0}
+.day{aspect-ratio:1/1.08;border:0;background:transparent;color:var(--ink);border-radius:16px;font:700 16px Manrope,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;position:relative}
+.day.out{color:var(--mute);opacity:.45}
+.day.we{color:var(--acc)}
+.day.sel{box-shadow:inset 0 0 0 2px var(--acc)}
+.day.today{background:linear-gradient(145deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 6px 16px rgba(236,95,147,.45)}
+.day.today.sel{box-shadow:0 6px 16px rgba(236,95,147,.45),0 0 0 3px var(--card),0 0 0 5px var(--acc)}
+.dots{display:flex;gap:3px;height:6px}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--c)}
+.dots i.d{opacity:.3}
+.day.today .dots i{background:#fff}
+h2{margin:26px 6px 4px;font-size:21px;font-weight:800;letter-spacing:-.01em}
+.sub{margin:0 6px 14px;color:var(--mute);font-weight:700;font-size:14px}
+.bar{height:8px;border-radius:99px;background:var(--line);margin:0 6px 16px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--ok));border-radius:99px;transition:width .3s}
+.item{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:22px;padding:14px 16px;margin-bottom:10px;box-shadow:0 6px 18px rgba(236,95,147,.10);width:100%;border:0;text-align:left;color:var(--ink);font-family:inherit;cursor:pointer;border-left:6px solid var(--c)}
+.box{flex:none;width:32px;height:32px;border-radius:10px;border:2.5px solid var(--c);display:grid;place-items:center;color:#fff;transition:background .15s}
+.box svg{width:18px;height:18px;opacity:0;transition:opacity .15s}
+.item.done .box{background:var(--ok);border-color:var(--ok)}
+.item.done .box svg{opacity:1}
+.item.done .nm{text-decoration:line-through;color:var(--mute)}
+.tx{flex:1;min-width:0}
+.nm{font-weight:800;font-size:17px}
+.ds{color:var(--mute);font-size:14px;font-weight:600;margin-top:2px}
+.tg{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--c);background:var(--chip);padding:3px 9px;border-radius:99px}
+.tm{font-weight:800;font-size:18px;color:var(--ink);text-align:right}
+.empty{text-align:center;color:var(--mute);font-weight:700;padding:28px 10px;background:var(--card);border-radius:22px}
+.win{text-align:center;font-weight:800;color:var(--ok);margin:6px 0 12px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hero">
+    <div><small id="hdow"></small><h1 id="hdate"></h1></div>
+    <button class="today-btn" id="goToday">Сегодня</button>
+  </div>
+  <div class="card">
+    <div class="nav"><button id="prev" aria-label="Предыдущий месяц">‹</button><b id="mt"></b><button id="next" aria-label="Следующий месяц">›</button></div>
+    <div class="grid" id="wds"></div>
+    <div class="grid" id="days"></div>
+  </div>
+  <h2 id="dt"></h2>
+  <p class="sub" id="ds"></p>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="list"></div>
+</div>
+<script>
+// Старт приёма — 29 ноября 2026. Курсы: from = с какого дня (0 = старт), days = сколько дней. Без days — постоянно.
+var START='2026-11-29';
+var MEDS=[
+ {id:'zol',name:'Золофт',dose:'¼ таблетки',times:['08:00','20:00'],color:'#ec5f93'},
+ {id:'lev',name:'Леветирацетам 500 мг',dose:'½ таблетки',times:['21:00'],color:'#b83277'},
+ {id:'tar',name:'Таржифорт',dose:'1 свеча',times:['22:00'],color:'#ff8a9e',from:0,days:9},
+ {id:'ace',name:'Ацилакт Дуо',dose:'1 свеча',times:['22:00'],color:'#b565d9',from:9,days:10},
+ {id:'flo',name:'Флориоза',dose:'1 саше · во время еды',times:['13:00'],color:'#ff9a76',from:0,days:10},
+ {id:'vig',name:'Вигантол',dose:'10 капель',times:['09:00'],color:'#d9468f',days:61},
+ {id:'fer',name:'Ферум Лек',dose:'1 шт. · во время ужина',times:['19:00'],color:'#8e3b6b',days:30}
+];
+var MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var MONN=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+var DOW=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+var KEY='sonya-pills-v1',done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function utc(d){return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())}
+var S=parse(START);
+function idx(d){return Math.round((utc(d)-utc(S))/864e5)}
+function active(m,i){var f=m.from||0;return i>=f&&(m.days==null||i<f+m.days)}
+function dayItems(d){
+  var i=idx(d),out=[];
+  MEDS.forEach(function(m){if(active(m,i))m.times.forEach(function(t){out.push({m:m,t:t,n:i-(m.from||0)+1,k:iso(d)+'|'+m.id+'|'+t})})});
+  out.sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:0});return out;
+}
+var today=new Date(),sel=new Date(today.getFullYear(),today.getMonth(),today.getDate()),view=new Date(sel.getFullYear(),sel.getMonth(),1);
+var $=function(id){return document.getElementById(id)};
+var CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function renderHero(){var n=new Date();$('hdow').textContent=DOW[n.getDay()][0].toUpperCase()+DOW[n.getDay()].slice(1);$('hdate').textContent=n.getDate()+' '+MON[n.getMonth()]}
+function renderCal(){
+  $('mt').textContent=MONN[view.getMonth()]+' '+view.getFullYear();
+  var tk=iso(new Date()),sk=iso(sel),first=new Date(view.getFullYear(),view.getMonth(),1);
+  var off=(first.getDay()+6)%7,h='';
+  for(var c=0;c<42;c++){
+    var d=new Date(view.getFullYear(),view.getMonth(),1-off+c),k=iso(d),its=dayItems(d),seen={},dots='';
+    its.forEach(function(x){if(!seen[x.m.id]){seen[x.m.id]=1}});
+    Object.keys(seen).slice(0,4).forEach(function(id){
+      var m=MEDS.filter(function(z){return z.id===id})[0],all=its.filter(function(x){return x.m.id===id}).every(function(x){return done[x.k]});
+      dots+='<i style="--c:'+m.color+'" class="'+(all?'d':'')+'"></i>';
+    });
+    var wd=d.getDay(),cls='day'+(d.getMonth()!==view.getMonth()?' out':'')+((wd===0||wd===6)?' we':'')+(k===tk?' today':'')+(k===sk?' sel':'');
+    h+='<button class="'+cls+'" data-k="'+k+'" aria-label="'+d.getDate()+' '+MON[d.getMonth()]+'">'+d.getDate()+'<span class="dots">'+dots+'</span></button>';
+  }
+  $('days').innerHTML=h;
+}
+function renderList(){
+  var its=dayItems(sel),isT=iso(sel)===iso(new Date());
+  $('dt').textContent=(isT?'Сегодня':DOW[sel.getDay()][0].toUpperCase()+DOW[sel.getDay()].slice(1))+', '+sel.getDate()+' '+MON[sel.getMonth()];
+  var dn=its.filter(function(x){return done[x.k]}).length;
+  $('ds').textContent=its.length?('Выпито '+dn+' из '+its.length):'';
+  $('bar').style.width=(its.length?dn/its.length*100:0)+'%';
+  $('bar').parentNode.style.display=its.length?'':'none';
+  if(!its.length){$('list').innerHTML='<div class="empty">'+(idx(sel)<0?'Расписание начинается '+S.getDate()+' '+MON[S.getMonth()]:'В этот день таблеток нет')+'</div>';return}
+  var h=its.length&&dn===its.length?'<div class="win">Всё выпито — молодец! 🎉</div>':'';
+  its.forEach(function(x){
+    var m=x.m,tag=m.days?'<span class="tg">день '+x.n+' из '+m.days+'</span>':'';
+    h+='<button class="item'+(done[x.k]?' done':'')+'" style="--c:'+m.color+'" data-k="'+x.k+'"><span class="box">'+CHECK+'</span><span class="tx"><div class="nm">'+m.name+'</div><div class="ds">'+m.dose+'</div>'+tag+'</span><span class="tm">'+x.t+'</span></button>';
+  });
+  $('list').innerHTML=h;
+}
+function render(){renderHero();renderCal();renderList()}
+$('wds').innerHTML=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(function(w){return '<div class="wd">'+w+'</div>'}).join('');
+$('days').onclick=function(e){var b=e.target.closest('.day');if(!b)return;sel=parse(b.dataset.k);if(sel.getMonth()!==view.getMonth())view=new Date(sel.getFullYear(),sel.getMonth(),1);render()};
+$('list').onclick=function(e){var b=e.target.closest('.item');if(!b)return;var k=b.dataset.k;if(done[k])delete done[k];else done[k]=1;save();renderCal();renderList()};
+$('prev').onclick=function(){view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal()};
+$('next').onclick=function(){view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal()};
+$('goToday').onclick=function(){var n=new Date();sel=new Date(n.getFullYear(),n.getMonth(),n.getDate());view=new Date(n.getFullYear(),n.getMonth(),1);render()};
+render();
+</script>
+</body>
+</html>
