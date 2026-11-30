@@ -58,6 +58,13 @@ h2{margin:26px 6px 4px;font-size:21px;font-weight:800;letter-spacing:-.01em}
 .tm{font-weight:800;font-size:18px;color:var(--ink);text-align:right}
 .empty{text-align:center;color:var(--mute);font-weight:700;padding:28px 10px;background:var(--card);border-radius:22px}
 .win{text-align:center;font-weight:800;color:var(--ok);margin:6px 0 12px}
+#pause{margin-top:22px}
+.pz{background:var(--card);border-radius:24px;padding:18px 18px 16px;box-shadow:0 6px 18px rgba(236,95,147,.10)}
+.pz.on{background:var(--chip);box-shadow:inset 0 0 0 2px var(--acc2)}
+.pt{font-weight:800;font-size:17px;margin-bottom:4px}
+.pd{color:var(--mute);font-weight:600;font-size:14px;line-height:1.4;margin-bottom:14px}
+.pb{width:100%;border:0;border-radius:16px;padding:14px;font:800 16px Manrope,system-ui,sans-serif;cursor:pointer;color:#fff;background:linear-gradient(145deg,var(--acc),var(--acc2))}
+.pz:not(.on) .pb{background:var(--chip);color:var(--acc)}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 </head>
@@ -76,15 +83,17 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <p class="sub" id="ds"></p>
   <div class="bar"><i id="bar"></i></div>
   <div id="list"></div>
+  <div id="pause"></div>
 </div>
 <script>
+// cycle:true — курс, который можно ставить на паузу кнопкой внизу (на время месячных). Дни паузы в курс не засчитываются.
 // Старт приёма — 29 ноября 2026. Курсы: from = с какого дня (0 = старт), days = сколько дней. Без days — постоянно.
 var START='2026-11-29';
 var MEDS=[
  {id:'zol',name:'Золофт',dose:'¼ таблетки',times:['08:00','20:00'],color:'#ec5f93'},
  {id:'lev',name:'Леветирацетам 500 мг',dose:'½ таблетки',times:['21:00'],color:'#b83277'},
- {id:'tar',name:'Таржифорт',dose:'1 свеча',times:['22:00'],color:'#ff8a9e',from:0,days:9},
- {id:'ace',name:'Ацилакт Дуо',dose:'1 свеча',times:['22:00'],color:'#b565d9',from:9,days:10},
+ {id:'tar',name:'Таржифорт',dose:'1 свеча',times:['22:00'],color:'#ff8a9e',from:0,days:9,cycle:true},
+ {id:'ace',name:'Ацилакт Дуо',dose:'1 свеча',times:['22:00'],color:'#b565d9',from:9,days:10,cycle:true},
  {id:'flo',name:'Флориоза',dose:'1 саше · во время еды',times:['13:00'],color:'#ff9a76',from:0,days:10},
  {id:'vig',name:'Вигантол',dose:'10 капель',times:['09:00'],color:'#d9468f',days:61},
  {id:'fer',name:'Ферум Лек',dose:'1 шт. · во время ужина',times:['19:00'],color:'#8e3b6b',days:30}
@@ -101,9 +110,15 @@ function utc(d){return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())}
 var S=parse(START);
 function idx(d){return Math.round((utc(d)-utc(S))/864e5)}
 function active(m,i){var f=m.from||0;return i>=f&&(m.days==null||i<f+m.days)}
+var PK='sonya-pause-v1',PAUSE=[[0,null]];
+try{var pp=localStorage.getItem(PK);if(pp)PAUSE=JSON.parse(pp)}catch(e){}
+function savePause(){try{localStorage.setItem(PK,JSON.stringify(PAUSE))}catch(e){}}
+function pdays(i){var n=0;PAUSE.forEach(function(r){var b=r[1]==null?i:Math.min(r[1],i);if(b>r[0])n+=b-r[0]});return n}
+function isPaused(i){return PAUSE.some(function(r){return i>=r[0]&&(r[1]==null||i<r[1])})}
 function dayItems(d){
   var i=idx(d),out=[];
-  MEDS.forEach(function(m){if(active(m,i))m.times.forEach(function(t){out.push({m:m,t:t,n:i-(m.from||0)+1,k:iso(d)+'|'+m.id+'|'+t})})});
+  MEDS.forEach(function(m){var j=i;if(m.cycle){if(isPaused(i))return;j=i-pdays(i)}
+    if(active(m,j))m.times.forEach(function(t){out.push({m:m,t:t,n:j-(m.from||0)+1,k:iso(d)+'|'+m.id+'|'+t})})});
   out.sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:0});return out;
 }
 var today=new Date(),sel=new Date(today.getFullYear(),today.getMonth(),today.getDate()),view=new Date(sel.getFullYear(),sel.getMonth(),1);
@@ -141,10 +156,24 @@ function renderList(){
   });
   $('list').innerHTML=h;
 }
-function render(){renderHero();renderCal();renderList()}
+function nowIdx(){return Math.max(0,idx(new Date()))}
+function renderPause(){
+  var on=PAUSE.filter(function(r){return r[1]==null})[0],h;
+  if(on){var d=new Date(S.getFullYear(),S.getMonth(),S.getDate()+on[0]);
+    h='<div class="pz on"><div class="pt">🌸 Свечи на паузе</div><div class="pd">Таржифорт и Ацилакт Дуо скрыты с '+d.getDate()+' '+MON[d.getMonth()]+'. Дни паузы в курс не считаются.</div><button class="pb" data-act="resume">Возобновить приём</button></div>';
+  }else{
+    h='<div class="pz"><div class="pt">Месячные?</div><div class="pd">Поставь свечи (Таржифорт и Ацилакт Дуо) на паузу: они спрячутся из расписания, а курс продолжится с того же дня.</div><button class="pb" data-act="pause">Поставить на паузу</button></div>';
+  }
+  $('pause').innerHTML=h;
+}
+function render(){renderHero();renderCal();renderList();renderPause()}
 $('wds').innerHTML=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(function(w){return '<div class="wd">'+w+'</div>'}).join('');
 $('days').onclick=function(e){var b=e.target.closest('.day');if(!b)return;sel=parse(b.dataset.k);if(sel.getMonth()!==view.getMonth())view=new Date(sel.getFullYear(),sel.getMonth(),1);render()};
 $('list').onclick=function(e){var b=e.target.closest('.item');if(!b)return;var k=b.dataset.k;if(done[k])delete done[k];else done[k]=1;save();renderCal();renderList()};
+$('pause').onclick=function(e){var b=e.target.closest('.pb');if(!b)return;var t=nowIdx();
+  if(b.dataset.act==='pause'){PAUSE.push([t,null])}
+  else{PAUSE.forEach(function(r){if(r[1]==null)r[1]=t});PAUSE=PAUSE.filter(function(r){return r[1]==null||r[1]>r[0]})}
+  savePause();render()};
 $('prev').onclick=function(){view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal()};
 $('next').onclick=function(){view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal()};
 $('goToday').onclick=function(){var n=new Date();sel=new Date(n.getFullYear(),n.getMonth(),n.getDate());view=new Date(n.getFullYear(),n.getMonth(),1);render()};
